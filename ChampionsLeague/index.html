@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCL Night | Arsenal vs Atletico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ucl-gold: #d4af37;
+            --arsenal-red: #ef0107;
+            --atletico-red: #1c2b87;
+            --ucl-blue: #00143c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #000; color: #fff; font-family: 'Montserrat', sans-serif; overflow: hidden; }
+
+        /* Стартовая модалка */
+        #welcome-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-content {
+            text-align: center;
+            padding: 40px;
+            border: 1px solid var(--ucl-gold);
+            background: radial-gradient(circle, #001e4e 0%, #000 100%);
+            border-radius: 20px;
+            box-shadow: 0 0 60px rgba(212, 175, 55, 0.2);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-logo { width: 100px; margin-bottom: 20px; filter: brightness(0) invert(1); }
+        .modal-content h2 { font-size: 1.2rem; letter-spacing: 3px; margin-bottom: 10px; }
+
+        .btn-start {
+            background: var(--ucl-gold);
+            color: #000;
+            padding: 16px 35px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            margin-top: 25px;
+            transition: 0.3s;
+        }
+
+        .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--ucl-gold); }
+
+        /* Основной экран */
+        .hero { position: relative; height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; }
+        
+        .video-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .video-container video { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.25) contrast(1.1); }
+        .video-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, rgba(0,30,80,0.3) 0%, rgba(0,0,0,0.9) 100%); z-index: 2; }
+
+        .content { 
+            position: relative; 
+            z-index: 10; 
+            text-align: center; 
+            padding: 20px; 
+            opacity: 0; 
+            transform: translateY(20px);
+            transition: all 1.5s ease-out; 
+        }
+        .content.visible { opacity: 1; transform: translateY(0); }
+
+        .ucl-logo-main { width: 80px; margin-bottom: 10px; filter: brightness(0) invert(1); }
+        .invite-header { font-size: 11px; letter-spacing: 5px; color: var(--ucl-gold); margin-bottom: 30px; font-weight: 700; text-transform: uppercase; }
+
+        /* Команды */
+        .match-wrap { display: flex; align-items: center; justify-content: center; gap: 30px; margin-bottom: 40px; }
+        .team { flex: 1; display: flex; flex-direction: column; align-items: center; }
+        .logo-box { 
+            width: clamp(90px, 15vw, 160px); 
+            height: clamp(90px, 15vw, 160px); 
+            margin-bottom: 15px; 
+            display: flex; align-items: center; justify-content: center; 
+        }
+        .team-logo { max-width: 100%; max-height: 100%; filter: drop-shadow(0 0 20px rgba(255,255,255,0.1)); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .team-logo:hover { transform: scale(1.15) rotate(5deg); }
+        .team-name { font-size: clamp(1rem, 3.5vw, 2.2rem); font-weight: 900; text-transform: uppercase; }
+
+        .vs-circle { 
+            width: 50px; height: 50px; border: 1px solid var(--ucl-gold); border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-style: italic; font-weight: 900; background: rgba(255,255,255,0.05); 
+            backdrop-filter: blur(5px); box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Инфо-панель */
+        .info-bar { 
+            background: rgba(255, 255, 255, 0.05); 
+            border: 1px solid rgba(212, 175, 55, 0.2); 
+            padding: 15px 35px; display: inline-flex; gap: 40px; border-radius: 100px; 
+            margin-bottom: 35px; backdrop-filter: blur(10px); 
+        }
+        .info-item span { color: var(--ucl-gold); display: block; font-size: 8px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px; }
+        .info-item p { font-weight: 700; font-size: 14px; letter-spacing: 1px; }
+
+        /* Кнопка действия */
+        .btn-confirm { 
+            background: linear-gradient(45deg, #d4af37, #fdfc86); 
+            color: #000; padding: 18px 55px; text-decoration: none; font-weight: 900; 
+            text-transform: uppercase; border-radius: 50px; display: inline-block;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4); transition: 0.3s;
+            cursor: pointer; border: none; font-family: 'Montserrat', sans-serif;
+        }
+        .btn-confirm:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(212, 175, 55, 0.6); }
+
+        /* Адаптив для телефонов */
+        @media (max-width: 768px) {
+            .match-wrap { flex-direction: column; gap: 20px; }
+            .info-bar { flex-direction: column; gap: 15px; border-radius: 20px; padding: 20px; width: 80%; }
+            body { overflow-y: auto; }
+            .hero { height: auto; padding: 50px 0; }
+            .vs-circle { margin: 5px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- МОДАЛКА ПРИ ВХОДЕ -->
+    <div id="welcome-modal">
+        <div class="modal-content">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/UEFA_Champions_League_logo_no_text.svg/960px-UEFA_Champions_League_logo_no_text.svg.png" class="modal-logo">
+            <h2>THE CHAMPIONS</h2>
+            <p style="color: var(--ucl-gold); font-size: 0.8rem; letter-spacing: 1px;">Вы приглашены на просмотр матча</p>
+            <button class="btn-start" onclick="enterSite()">Войти на арену</button>
+        </div>
+    </div>
+
+    <!-- ФОРМА FORMSPREE (СКРЫТАЯ) -->
+    <form id="inviteForm" action="https://formspree.io/f/xqenqjwg" method="POST" style="display: none;">
+        <input type="hidden" name="Subject" value="Новый гость на матче!">
+        <input type="hidden" name="Message" value="Кто-то нажал кнопку 'Я буду там' на лэндинге ЛЧ!">
+    </form>
+
+    <!-- ГИМН ЛЧ -->
+    <audio id="ucl-theme" loop>
+        <source src="https://www.soundboard.com/handler/DownLoadTrack.ashx?cliptitle=Champions+League+Anthem&filename=mt/MTI1MzI2NDYxMjUzMzE0_3YVv_2bm_2buN_2f0.mp3" type="audio/mpeg">
+    </audio>
+
+    <section class="hero">
+        <div class="video-container">
+            <video id="bg-video" loop playsinline muted>
+                <source src="uefa.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+        </div>
+
+        <div id="main-content" class="content">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/UEFA_Champions_League_logo_no_text.svg/960px-UEFA_Champions_League_logo_no_text.svg.png" class="ucl-logo-main">
+            <p class="invite-header">Champions Night at Home</p>
+
+            <div class="match-wrap">
+                <!-- Arsenal -->
+                <div class="team">
+                    <div class="logo-box">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg" class="team-logo" alt="Arsenal">
+                    </div>
+                    <span class="team-name" style="color: var(--arsenal-red);">Arsenal</span>
+                </div>
+
+                <div class="vs-circle">VS</div>
+
+                <!-- Atletico -->
+                <div class="team">
+                    <div class="logo-box">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/f/f9/Atletico_Madrid_Logo_2024.svg" class="team-logo" alt="Atletico">
+                    </div>
+                    <span class="team-name" style="color: var(--atletico-red);">Atletico</span>
+                </div>
+            </div>
+
+            <div class="info-bar">
+                <div class="info-item"><span>Стадион</span><p>HOME ARENA</p></div>
+                <div class="info-item"><span>Начало</span><p>00:00 AST</p></div>
+                <div class="info-item"><span>Меню</span><p>Чипсы & Напитки</p></div>
+            </div>
+
+            <br><br>
+            <button class="btn-confirm" id="confirmBtn" onclick="sendInvite()">Я БУДУ ТАМ</button>
+            <p style="margin-top: 20px; font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 2px;">CONFIRM YOUR ATTENDANCE</p>
+        </div>
+    </section>
+
+    <script>
+        // Функция входа
+        function enterSite() {
+            const modal = document.getElementById('welcome-modal');
+            const audio = document.getElementById('ucl-theme');
+            const video = document.getElementById('bg-video');
+            const content = document.getElementById('main-content');
+
+            modal.style.opacity = '0';
+            modal.style.visibility = 'hidden';
+
+            video.muted = false; // Видео со звуком
+            video.play();
+            
+            audio.volume = 0.4; // Гимн на фоне
+            audio.play();
+
+            content.classList.add('visible');
+        }
+
+        // Функция отправки уведомления
+        function sendInvite() {
+            const btn = document.getElementById('confirmBtn');
+            const form = document.getElementById('inviteForm');
+            
+            btn.innerText = "ОТПРАВКА...";
+            btn.style.pointerEvents = "none";
+
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'Accept': 'application/json' }
+            }).then(response => {
+                if (response.ok) {
+                    btn.innerText = "УВИДИМСЯ НА МАТЧЕ!";
+                    btn.style.background = "linear-gradient(45deg, #27ae60, #2ecc71)";
+                } else {
+                    btn.innerText = "ОШИБКА";
+                    btn.style.pointerEvents = "auto";
+                }
+            }).catch(() => {
+                btn.innerText = "ОШИБКА СЕТИ";
+                btn.style.pointerEvents = "auto";
+            });
+        }
+    </script>
+
+</body>
+</html>
